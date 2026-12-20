@@ -1,0 +1,80 @@
+CREATE DATABASE IF NOT EXISTS skillconnect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE skillconnect;
+CREATE TABLE users (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL,
+ role ENUM('FREELANCER','CLIENT','ADMIN') NOT NULL,
+ is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE freelancer_profiles (
+ user_id BIGINT PRIMARY KEY, headline VARCHAR(180) DEFAULT '', bio TEXT, education TEXT,
+ experience_years DECIMAL(4,1) DEFAULT 0,
+ availability ENUM('AVAILABLE','LIMITED','UNAVAILABLE') DEFAULT 'AVAILABLE',
+ profile_picture VARCHAR(1000) DEFAULT '', resume_url VARCHAR(1000) DEFAULT '', portfolio_url VARCHAR(1000) DEFAULT '',
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE client_profiles (
+ user_id BIGINT PRIMARY KEY, company_name VARCHAR(180), website VARCHAR(500), about TEXT,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE skills(id BIGINT PRIMARY KEY AUTO_INCREMENT,name VARCHAR(100) UNIQUE NOT NULL);
+CREATE TABLE freelancer_skills(
+ freelancer_id BIGINT, skill_id BIGINT, proficiency VARCHAR(20) DEFAULT 'INTERMEDIATE',
+ PRIMARY KEY(freelancer_id,skill_id),
+ FOREIGN KEY(freelancer_id) REFERENCES freelancer_profiles(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(skill_id) REFERENCES skills(id) ON DELETE CASCADE
+);
+CREATE TABLE jobs(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, client_id BIGINT NOT NULL,
+ title VARCHAR(180) NOT NULL, description TEXT NOT NULL, required_skills VARCHAR(1000) NOT NULL,
+ experience_level ENUM('ENTRY','INTERMEDIATE','EXPERT') DEFAULT 'INTERMEDIATE',
+ budget DECIMAL(12,2) DEFAULT 0, deadline DATE,
+ status ENUM('OPEN','IN_PROGRESS','COMPLETED','CANCELLED') DEFAULT 'OPEN',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(client_id) REFERENCES users(id)
+);
+CREATE TABLE applications(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, job_id BIGINT NOT NULL, freelancer_id BIGINT NOT NULL,
+ cover_letter TEXT, resume_url VARCHAR(1000) DEFAULT '', status ENUM('PENDING','UNDER_REVIEW','ACCEPTED','REJECTED','COMPLETED','CANCELLED') DEFAULT 'PENDING',
+ applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_apply(job_id,freelancer_id),
+ FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+ FOREIGN KEY(freelancer_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE reviews(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, job_id BIGINT NOT NULL,
+ freelancer_id BIGINT NOT NULL, client_id BIGINT NOT NULL,
+ rating TINYINT NOT NULL, communication_rating TINYINT DEFAULT 5,
+ delivery_rating TINYINT DEFAULT 5, review_text TEXT,
+ reviewer_id BIGINT NOT NULL, reviewee_id BIGINT NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_review_job_reviewer(job_id,reviewer_id),
+ FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+ FOREIGN KEY(freelancer_id) REFERENCES users(id),
+ FOREIGN KEY(client_id) REFERENCES users(id),
+ FOREIGN KEY(reviewer_id) REFERENCES users(id),
+ FOREIGN KEY(reviewee_id) REFERENCES users(id), CHECK(rating BETWEEN 1 AND 5)
+);
+CREATE TABLE conversations(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, user_one BIGINT NOT NULL, user_two BIGINT NOT NULL,
+ job_id BIGINT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_conversation(user_one,user_two,job_id),
+ FOREIGN KEY(user_one) REFERENCES users(id), FOREIGN KEY(user_two) REFERENCES users(id),
+ FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE SET NULL
+);
+CREATE TABLE messages(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, conversation_id BIGINT NOT NULL,
+ sender_id BIGINT NOT NULL, body TEXT NOT NULL, sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ is_read BOOLEAN DEFAULT FALSE,
+ FOREIGN KEY(conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+ FOREIGN KEY(sender_id) REFERENCES users(id)
+);
+CREATE TABLE notifications(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,user_id BIGINT NOT NULL,message VARCHAR(500) NOT NULL,
+ is_read BOOLEAN DEFAULT FALSE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE work_history(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, freelancer_id BIGINT NOT NULL, job_id BIGINT NOT NULL,
+ summary TEXT, completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(freelancer_id) REFERENCES users(id), FOREIGN KEY(job_id) REFERENCES jobs(id)
+);
+INSERT IGNORE INTO skills(name) VALUES('Java'),('Python'),('MySQL'),('HTML'),('CSS'),('JavaScript'),('React'),('UI/UX Design'),('Data Analysis');

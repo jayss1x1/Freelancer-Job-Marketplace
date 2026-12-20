@@ -1,0 +1,21 @@
+PRIYA SHARMA
+Python & Data Analytics Developer | priya.freelancer@skillconnect.demo
+
+PROFILE
+Computer science engineering student interested in Python development, data analysis and practical dashboard applications.
+
+EDUCATION
+B.E. Computer Science and Engineering | 2025–2029
+
+SKILLS
+Python, Pandas, Data Analysis, MySQL, SQL, Streamlit, HTML, Git
+
+PROJECT EXPERIENCE
+Healthcare Resource Planning Dashboard — Prepared data, explored trends and presented demand-planning insights through a dashboard.
+Python Data Analysis Projects — Cleaned structured datasets and created visual summaries.
+
+AVAILABILITY
+Available for remote freelance projects and part-time engagements.
+
+PORTFOLIO
+https://github.com/

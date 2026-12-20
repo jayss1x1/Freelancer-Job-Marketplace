@@ -1,0 +1,21 @@
+ALEX KUMAR
+Java Backend Developer | alex.freelancer@skillconnect.demo
+
+PROFILE
+Computer science engineering student focused on Java backend development, REST APIs and relational databases.
+
+EDUCATION
+B.E. Computer Science and Engineering | 2025–2029
+
+SKILLS
+Java, MySQL, SQL, HTML, CSS, JavaScript, REST API fundamentals, Git
+
+PROJECT EXPERIENCE
+SkillConnect Marketplace — Designed Java/JDBC backend workflows, role-based access and MySQL persistence.
+Student Attendance Management System — Built a Python and MySQL application with a web interface.
+
+AVAILABILITY
+Available for remote freelance projects and part-time engagements.
+
+PORTFOLIO
+https://github.com/
